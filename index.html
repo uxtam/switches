@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tam’s Switch Tester</title>
+<meta name="claude:search" content="A keyboard switch reference board. A 12 by 4 grid of keycaps shows which switch sits in each socket. Tapping a key shows a 3D switch illustration, an animated force curve and a spec sheet, with editable fields and optional photos. Also called a switch tester, switch catalog or keyboard switch sampler. Cells are labeled like a spreadsheet, columns A to L and rows 1 to 4. Light and dark themes.">
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--tx:#1c1c1a;--mut:#6b6a64;--bd:#dcdad3;--ac:#3b5bdb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#212120;--tx:#ecebe6;--mut:#9a988f;--bd:#383835;--ac:#8aa5ff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#161615;--card:#212120;--tx:#ecebe6;--mut:#9a988f;--bd:#383835;--ac:#8aa5ff;color-scheme:dark}
+:root{--stage:transparent;--bg:#f6f5f2;--card:#fff;--tx:#1c1c1a;--mut:#6b6a64;--bd:#dcdad3;--ac:#3b5bdb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#262624;--tx:#f5f4ef;--mut:#bcbab1;--bd:#4a4a46;--ac:#8aa5ff;--stage:#807e78;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161615;--card:#262624;--tx:#f5f4ef;--mut:#bcbab1;--bd:#4a4a46;--ac:#8aa5ff;--stage:#807e78;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px}
@@ -16,10 +17,13 @@ h1{font-size:20px;margin:0 0 2px}h2{font-size:18px;margin:0}
 .wrap{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .dg{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.dg>div{min-width:0}@media(min-width:700px){.dg{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .card{min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
-.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:10px}
-.k{min-width:0;overflow:hidden;aspect-ratio:1;border-radius:6px;border:2px solid transparent;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;background:var(--bd);color:var(--mut)}
+.board{display:grid;grid-template-columns:14px repeat(12,minmax(0,1fr));gap:4px;margin-top:10px}
+.hd{min-width:0;display:flex;align-items:center;justify-content:center;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut)}
+.hd.on{color:var(--tx)}
+.k{min-width:0;overflow:hidden;aspect-ratio:1;border-radius:6px;border:2px solid var(--kb,transparent);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;background:var(--bd);color:var(--mut)}
 .k.w{aspect-ratio:auto;grid-column:span 2}
 .k svg{width:100%;height:100%;display:block}
+.k.dn{background:var(--bd);outline:3px solid #2f7df6;outline-offset:-3px}
 .k.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--bg) inset}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:999px;padding:3px 10px 3px 4px;font:inherit;font-size:13px;cursor:pointer}
@@ -29,6 +33,9 @@ h1{font-size:20px;margin:0 0 2px}h2{font-size:18px;margin:0}
 button{font:inherit}
 .btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.ic{border:0;background:transparent;font-size:20px;line-height:1;padding:7px 9px;opacity:.6}.btn.ic:hover{opacity:1}.btn.ic.pri{background:var(--ac);color:#fff;opacity:1}
+:root[data-theme="8bit"] .btn.ic::before{content:none!important}:root[data-theme="8bit"] .btn.ic{opacity:1;font-size:16px}
+.adm{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;margin-top:2px;border-top:1px solid var(--bd)}
 .seg{display:inline-flex;gap:0}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:8px 0 0 8px}.seg .btn:last-child{border-radius:0 8px 8px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .dh{display:flex;gap:10px;align-items:center;margin-bottom:8px}
@@ -39,87 +46,170 @@ input,select,textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid v
 input[type=color]{height:36px;padding:2px}
 .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 svg{width:100%;height:auto;display:block}
-.pic{text-align:center;margin:4px 0 10px}.pic svg{max-width:210px;margin:0 auto}.pic img{max-width:100%;max-height:240px;border-radius:10px;object-fit:contain}
+.pic{text-align:center;margin:4px 0 10px;background:var(--stage);border-radius:12px;padding:6px 0}.pic svg{max-width:210px;margin:0 auto}.pic img{max-width:100%;max-height:240px;border-radius:10px;object-fit:contain}
+
+.b8only{display:none}
+:root[data-theme="8bit"]{--bg:#0d0d2b;--card:#171747;--tx:#fcfcfc;--mut:#a8b0ff;--bd:#fcfcfc;--ac:#fcd000;--stage:#2c3c9c;color-scheme:dark}
+:root[data-theme="8bit"] body{font-family:"Courier New",Courier,ui-monospace,monospace;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-shadow:2px 2px 0 #000;-webkit-font-smoothing:none;background:var(--bg) repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px)}
+:root[data-theme="8bit"] .wrap{gap:22px;padding:6px}
+:root[data-theme="8bit"] .card{border:0;border-radius:0;box-shadow:0 -4px 0 #fcfcfc,0 4px 0 #fcfcfc,-4px 0 0 #fcfcfc,4px 0 0 #fcfcfc,inset 0 0 0 4px #0d0d2b,inset 0 0 0 6px #5858d8}
+:root[data-theme="8bit"] h1{font-size:15px;line-height:1.3;color:#fcd000;text-shadow:3px 3px 0 #c43c00}
+:root[data-theme="8bit"] h2{font-size:15px;color:#fcd000;text-shadow:2px 2px 0 #c43c00}
+:root[data-theme="8bit"] h2::before{content:"\25B6\00a0"}
+:root[data-theme="8bit"] .b8only{display:block;color:#fc7460;font-size:11px;margin-top:6px;animation:b8bl 1s steps(1) infinite}
+@keyframes b8bl{50%{opacity:0}}
+:root[data-theme="8bit"] .btn,:root[data-theme="8bit"] .chip{border:0;border-radius:0;background:#000;color:#fcfcfc;margin:4px;box-shadow:0 -3px 0 #fcfcfc,0 3px 0 #fcfcfc,-3px 0 0 #fcfcfc,3px 0 0 #fcfcfc;text-transform:uppercase;letter-spacing:.04em}
+:root[data-theme="8bit"] .btn.pri,:root[data-theme="8bit"] .chip.on{background:#fcd000;color:#000;text-shadow:none}
+:root[data-theme="8bit"] .btn:hover,:root[data-theme="8bit"] .chip:hover{background:#e40058;color:#fff}
+:root[data-theme="8bit"] .btn:hover::before{content:"\25B6 "}
+:root[data-theme="8bit"] .btn:active{transform:translate(2px,2px)}
+:root[data-theme="8bit"] .seg .btn,:root[data-theme="8bit"] .seg .btn:first-child,:root[data-theme="8bit"] .seg .btn:last-child{border-radius:0}
+:root[data-theme="8bit"] .adm{border-top:4px dashed #5858d8}
+:root[data-theme="8bit"] .k{border-radius:0;background:#262668;border:3px solid transparent;image-rendering:pixelated}
+:root[data-theme="8bit"] .k svg{shape-rendering:crispEdges}
+:root[data-theme="8bit"] .k.on{border-color:#fcd000;box-shadow:none;animation:b8bl .8s steps(1) infinite}
+:root[data-theme="8bit"] .k.dn{outline:3px solid #fc74b4;background:#262668}
+:root[data-theme="8bit"] .hd{color:#fcd000;font-family:inherit}
+:root[data-theme="8bit"] .hd.on{color:#fff}
+:root[data-theme="8bit"] .dot{border-radius:0;box-shadow:0 0 0 3px #fcfcfc}
+:root[data-theme="8bit"] .pic{border-radius:0;box-shadow:0 0 0 4px #fcfcfc;margin:8px 4px 14px;background:#333399}
+:root[data-theme="8bit"] svg line[stroke="var(--bd)"]{stroke:#5858d8}
+:root[data-theme="8bit"] svg polyline{shape-rendering:crispEdges;stroke-linejoin:miter}
+:root[data-theme="8bit"] dt{color:#fcd000}
+:root[data-theme="8bit"] input,:root[data-theme="8bit"] select,:root[data-theme="8bit"] textarea{border:2px solid #fcfcfc;border-radius:0;background:#000;font-family:inherit;text-transform:none}
+.bar{display:inline-flex;gap:2px;margin-left:8px;vertical-align:middle}.bar i{display:block;width:6px;height:10px;background:#2a2a6a}.bar i.f{background:#00e436}.bar i.f.hi{background:#fcd000}
+@media (prefers-reduced-motion:reduce){:root[data-theme="8bit"] .k.on,:root[data-theme="8bit"] .b8only{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="card">
   <div class="row">
-    <div><h1>Tam’s Switch Tester</h1></div>
-    
+    <div><h1 id="ttl" onclick="titleTap()">Tam’s Switch Tester</h1><div class="b8only">★ Select your switch ★</div></div>
+    <div class="btns" id="bar" style="margin:0"></div>
   </div>
   
   <div class="board" id="board"></div>
-  
+  <div id="legend"></div>
 </div>
 <div class="card" id="detail"></div>
 </div>
 <script>
-var KEY="planck-tester-v1";
-var F=[["name","Name"],["brand","Manufacturer"],["type","Type",["Linear","Tactile","Clicky"]],["act","Actuation force (g)","n"],["bot","Bottom-out force (g)","n"],["pre","Pre-travel (mm)","n"],["travel","Total travel (mm)","n"],["stem","Stem material"],["top","Top housing"],["base","Bottom housing"],["spring","Spring"],["curve","Force curve notes"],["sound","Sound & feel"],["color","Legend color","c"],["housec","Top housing color","c"],["basec","Bottom housing color","c"],["stemc","Stem color","c"],["clear","Top housing finish",["Opaque","Translucent"]],["stems","Stem style",["Cross","Box"]]];
+var KEY="planck-tester-v2";
+var F=[["name","Name"],["brand","Manufacturer"],["type","Type",["Linear","Tactile","Clicky"]],["act","Actuation force (g)","n"],["bot","Bottom-out force (g)","n"],["pre","Pre-travel (mm)","n"],["travel","Total travel (mm)","n"],["stem","Stem material"],["top","Top housing"],["base","Bottom housing"],["spring","Spring"],["curve","Force curve notes"],["sound","Sound & feel"],["color","Legend color","c"],["housec","Top housing color","c"],["basec","Bottom housing color","c"],["stemc","Stem color","c"],["clear","Top housing finish",["Opaque","Translucent","Frosted"]],["stems","Stem style",["Cross","Box"]]];
 function sw(code,name,brand,type,act,bot,pre,travel,stem,top,base,spring,curve,sound,color,x){var o={code:code,name:name,brand:brand,type:type,act:act,bot:bot,pre:pre,travel:travel,stem:stem,top:top,base:base,spring:spring,curve:curve,sound:sound,color:color};for(var k in x)o[k]=x[k];return o}
+function U(c,n,col,x){return sw(c,n,"Unidentified","","","","","","","","","","","",col,x)}
 var S={switches:[
-sw("A","MX Red","Cherry","Linear",45,60,2,4,"POM","Nylon","Nylon","Standard","Smooth, steady ramp with no bump.","Quiet-ish, light and fast.","#d6453d"),
-sw("B","MX Brown","Cherry","Tactile",45,55,2,4,"POM","Nylon","Nylon","Standard","Small bump just before actuation.","Subtle tactile feedback, soft thock.","#8a5a3c"),
-sw("C","MX Blue","Cherry","Clicky",50,60,2.2,4,"POM","Nylon","Nylon","Standard","Sharp bump and drop at the click.","Loud click from the click jacket.","#2f6fdb"),
-sw("D","Gateron Yellow","Gateron","Linear",50,60,2,4,"POM","Nylon","Nylon","Standard","Very smooth, slightly heavier linear.","Smooth, a bit deeper than a Red.","#e0b400",{housec:"#aab4c0",basec:"#1e1e1e",clear:"Translucent"}),
-sw("E","MX Silent Red","Cherry","Linear",45,60,1.9,3.7,"POM","Nylon","Nylon","Standard","Linear with dampened ends.","Very quiet, cushioned bottom-out.","#9b9b95",{stemc:"#d6453d"}),
-sw("F","Box Jade","Kailh","Clicky",50,60,1.8,3.6,"POM (box stem)","PC","Nylon","—","Crisp click from a click bar, on both the downstroke and upstroke.","Loud, high-pitched click.","#2b9a6b",{housec:"#c9d1d9",basec:"#f2efe6",stemc:"#a3d98f",clear:"Translucent",stems:"Box"})
-],map:{},mode:"view",sel:"A",brush:null,edit:false,u2:false,del:false};
-(function(){var codes="ABCDEF";for(var i=0;i<48;i++){S.map[i]=codes[Math.floor((i%12)/2)]}})();
-try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.switches){S.switches=d.switches;S.map=d.map||{};S.u2=!!d.u2}}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({switches:S.switches,map:S.map,u2:S.u2}))}catch(e){}}
+sw("A","MX Black","Cherry","Linear",60,110,2,4,"POM","Nylon","Nylon","Standard","Smooth, steady ramp with no bump. Heavier spring than a Red.","Quiet and linear, with a firmer press.","#4a4a48"),
+sw("B","MX Red","Cherry","Linear",45,100,2,4,"POM","Nylon","Nylon","Standard","Smooth, steady ramp with no bump.","Quiet-ish, light and fast.","#ff2d1f"),
+sw("C","MX Blue","Cherry","Clicky",50,64,2.2,4,"POM","Nylon","Nylon","Standard","Sharp bump and drop at the click (about 60 g at the bump).","Loud click from the click jacket.","#1565ff"),
+sw("D","MX Green","Cherry","Clicky",70,83,2.2,4,"POM","Nylon","Nylon","Standard","Sharp click bump with a heavier spring than the Blue.","Loud click, the heaviest of the clicky switches here.","#007a2e"),
+sw("E","MX Brown","Cherry","Tactile",45,80,2,4,"POM","Nylon","Nylon","Standard","Small bump just before actuation (about 55 g at the bump).","Subtle tactile feedback, soft thock.","#9a500c"),
+sw("F","MX Purple (Glarses)","Cherry","Tactile",35,80,2,4,"POM","Nylon","Nylon","Gold-colored stainless steel","Light tactile bump early in the travel.","Soft tactile feedback, no click.","#8420d6"),
+sw("G","NovelKeys Cream","Kailh","Linear",55,70,2,4,"POM","POM","POM","Stainless steel","Smooth, steady ramp with no bump.","Soft, muted sound from the all-POM housing.","#cdb36a",{housec:"#e9dcc6",basec:"#e9dcc6",stemc:"#dcc3a8"}),
+sw("H","Kailh Black","Kailh","Linear",60,"",1.8,3.6,"POM","Nylon","Nylon","Standard","Smooth, steady ramp with no bump.","Firm linear press, heavier than a Red.","#4a4a48",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#1a1a1a"}),
+sw("I","MX Silent Red","Cherry","Linear",45,100,1.9,3.7,"POM","Nylon","Nylon","Stainless steel","Linear with dampened ends.","Very quiet, cushioned bottom-out.","#ef4d5a"),
+sw("J","Gateron Milky Yellow","Gateron","Linear",50,62,2,4,"POM","Nylon","Nylon","Stainless steel","Very smooth, slightly heavier linear.","Smooth and soft, lightly factory lubed.","#e8b800",{housec:"#fbfcfd",basec:"#ebe6d6",clear:"Frosted"}),
+sw("K","Gateron Ink Black","Gateron","Linear",60,70,2,4,"POM","Proprietary INK blend","Proprietary INK blend","—","Smooth, steady ramp with no bump. Specs shown are for the V2; confirm which version you have.","Deep, bassy sound from the smoky housing.","#3a3a3d",{housec:"#8d9097",basec:"#1e1e1e",clear:"Translucent",stemc:"#1a1a1a"}),
+sw("L","Gateron Red (clear housing)","Gateron","Linear",45,"",2,4,"POM","PC","Nylon","Standard","Smooth, steady ramp with no bump. Version unconfirmed; G Pro-era specs shown.","Light and quick, bright clear housing.","#e03a2f",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#e03a2f"}),
+sw("M","Gateron Blue (clear housing)","Gateron","Clicky",50,60,2,4,"POM","PC","Nylon","Standard","Click bump near the middle of the travel. Version unconfirmed; G Pro 3.0 specs shown.","Crisp click from the click jacket.","#1e8fe8",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#1e8fe8"}),
+U("U1","Black housing, teal stem","#3fb5aa",{stemc:"#4fc3b8"}),
+U("U2","Smoky housing, teal stem","#3fb5aa",{housec:"#8d9097",basec:"#2a2a2c",clear:"Translucent",stemc:"#3fb5aa"}),
+U("U3","Smoky housing, white stem","#e8e8e4",{housec:"#8d9097",basec:"#2a2a2c",clear:"Translucent",stemc:"#f1f1ee"}),
+U("U4","Black housing, cream stem","#e8dfc8",{stemc:"#efe6d2"}),
+U("U5","Black housing, peach stem","#e8a584",{stemc:"#e8a584"}),
+sw("U6","Anubis","Mechs on Deck (made by Durock)","Tactile","",65,"",4,"POM, extended pole","Nylon (opaque)","Nylon (translucent)","65 g gold-plated","Strong tactile bump. Actuation force and pre-travel are not published, so no curve is drawn.","Thocky, with a poppy bottom-out from the extended-pole stem. Factory lubed.","#6fbf8c",{housec:"#6fbf8c",basec:"#5aa877",stemc:"#e6dcc8"}),
+U("U7","Mint green housing, slate stem","#4d6b66",{housec:"#a9dcb9",basec:"#8fc9a2",stemc:"#4d6b66"}),
+sw("U8","Sunflower","Durock","Tactile",52,67,2,3.7,"P3 blend (UHMWPE), long pole","POM","POM","Standard","Tactile bump. Figures come from a switch database, not the maker.","Not described in the sources I found.","#e8d12a",{housec:"#8b8d8c",basec:"#6f7170",stemc:"#e8d12a"}),
+sw("U9","SP-Star Magic Girl (Dark)","SP-Star (designed by Mintlodica for TKC)","Tactile","","","","","POM","Nylon","Nylon","67 g listed","Tactile bump described as a tamed T1-style bump. Retailers list 67 g without saying whether it is actuation or bottom-out, so no curve is drawn.","Lightly factory lubed.","#8a63c9",{housec:"#1b2547",basec:"#1b2547",stemc:"#8a63c9"}),
+sw("U10","Penguin Tactile","Kinetic Labs (made by JWK)","Tactile","","","","","","","Blue","63.5 g long spring","Large, rounded ergo-clear-style bump. Actuation, bottom-out and travel are not published, so no curve is drawn.","Smooth out of the box. The short stem softens the bottom-out.","#cbb9a8",{housec:"#8fb4e3",basec:"#7da3d6",stemc:"#cbb9a8"}),
+U("U11","Smoky housing, pink stem","#f4b7c9",{housec:"#8d9097",basec:"#2a2a2c",clear:"Translucent",stemc:"#f4b7c9"}),
+sw("U12","Gazzew Boba U4T","Gazzew (made by Outemu)","Tactile",42,62,2.3,4,"POM","Proprietary Gazzew blend","Proprietary Gazzew blend","17.5 mm stainless steel","Round tactile bump early in the travel. Actuation and pre-travel are RTINGS measurements for the 62 g version; bottom-out is the published rating.","Muted, thocky sound. Lightly factory lubed.","#d9a21b",{housec:"#f3ead5",basec:"#f1d9c8",stemc:"#d9a21b"}),
+sw("U13","Gazzew Boba U4","Gazzew (made by Outemu)","Tactile",45,62,2.5,3.6,"POM","Proprietary Gazzew blend","Proprietary Gazzew blend","14 mm stainless steel","Round tactile bump. Published operating force is 45 g. The 2.5 mm pre-travel is an RTINGS measurement, not a maker spec.","Muted, silent-style sound.","#d8cfb0",{housec:"#f4efdf",basec:"#f4efdf",stemc:"#f1ead6"}),
+sw("U14","WS Silent Tactile","Wuque Studio","Tactile","",63.5,2,3.5,"POM","Nylon","Nylon","15 mm","","Quiet, dampened by stem rail cutouts, not silicone.","#a8a8ad",{housec:"#ece6ef",basec:"#d9cfe0",stemc:"#a8a8ad"}),
+U("U15","Clear housing, purple stem","#7a3fc4",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#7a3fc4"}),
+U("U16","Clear housing, deep purple stem","#4b2c8f",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#4b2c8f"}),
+sw("U17","Kailh Pro Purple","Kailh","Tactile",49,77,1.7,3.6,"POM","Polycarbonate (clear)","Nylon","Not listed","","Early, rounded bump with a clacky bottom-out.","#5a3aa3",{housec:"#dfe6ea",basec:"#1e1e1e",clear:"Translucent",stemc:"#5a3aa3"}),
+U("U18","Clear housing, crimson stem","#c8223f",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#c8223f"}),
+sw("U20","KTT Lavender","KTT","Linear",43,50,1.9,3.5,"POM","Polycarbonate","Nylon","22 mm","Smooth, steady ramp with no bump.","Light linear, factory lubed.","#c79de0",{housec:"#c9a6e8",basec:"#c9a6e8",stemc:"#c79de0"}),
+U("U21","Clear housing, black stem","#1a1a1a",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#1a1a1a"}),
+U("U22","Red-orange housing, cream stem","#ee4b2a",{housec:"#ee4b2a",basec:"#d9422a",stemc:"#f1e6cf"}),
+sw("U23","Invokeys x Alas Daydreamer","Invokeys x Alas","Tactile","",63.5,"",4,"POM, dustproof with silicone silencer","POK","Nylon","18 mm single-stage","Heavy tactile bump. Actuation force and bump position are not published, so no curve is drawn.","Silent tactile, muted sound from the silicone-silenced stem.","#7fd0bb",{housec:"#e8bccd",basec:"#d8a9b8",stemc:"#7fd0bb"}),
+U("U24","Ice blue housing, teal stem","#35b2a8",{housec:"#8ccbe8",basec:"#b7e0f0",clear:"Translucent",stemc:"#35b2a8"}),
+U("U25","Clear housing, navy stem","#1d5f7a",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#1d5f7a"}),
+U("U26","Clear housing, dark green stem","#1f6b60",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#1f6b60"}),
+U("U27","Clear housing, aqua stem","#33b3b0",{housec:"#dfe6ea",basec:"#e6eaee",clear:"Translucent",stemc:"#33b3b0"})
+],map:{0:"A",1:"B",2:"C",3:"D",4:"E",5:"F",12:"H",13:"I",25:"J",36:"K",6:"U1",7:"U2",8:"U3",9:"U4",10:"U5",14:"L",19:"U6",20:"U7",21:"U8",22:"U9",23:"U10",24:"U11",26:"M",29:"U12",30:"U13",31:"U14",32:"U15",33:"U16",34:"U17",35:"U18",37:"G",38:"U20",39:"U21",41:"U22",42:"U20",43:"U23",44:"U24",45:"U25",46:"U26",47:"U27"},mode:"view",sel:"A",brush:null,edit:false,u2:false,del:false};
+var SEED=17,DEFSW=S.switches.slice(),DEFMAP=JSON.parse(JSON.stringify(S.map));
+try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.switches){S.switches=d.switches;S.map=d.map||{};S.u2=!!d.u2;if(d.v!==SEED){if((d.v||0)<17){var rf=(d.v||0)<13?["H","D"]:["D"];rf.forEach(function(c){var hd=DEFSW.filter(function(y){return y.code===c})[0];S.switches.forEach(function(y,k){if(y.code===c&&hd)S.switches[k]=hd})})}if((d.v||0)<5){if(S.map[11]==="G")delete S.map[11];if(S.map[37]==="U19")S.map[37]="G";S.switches=S.switches.filter(function(y){return y.code!=="U19"})}DEFSW.forEach(function(x){var i=-1;S.switches.forEach(function(y,k){if(y.code===x.code)i=k});if(i<0)S.switches.push(x);else if(S.switches[i].brand==="Unidentified"&&x.brand!=="Unidentified")S.switches[i]=x});for(var q in DEFMAP)if(!S.map[q])S.map[q]=DEFMAP[q]}}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:SEED,switches:S.switches,map:S.map,u2:S.u2}))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function find(c){return S.switches.filter(function(s){return s.code===c})[0]}
 function ink(h){var m=/^#?(..)(..)(..)$/.exec(h||"");if(!m)return"#fff";var l=(parseInt(m[1],16)*299+parseInt(m[2],16)*587+parseInt(m[3],16)*114)/1000;return l>150?"#111":"#fff"}
-function dot(s,big){return'<span class="dot'+(big?" big":"")+'" style="background:'+esc(s.color)+';color:'+ink(s.color)+'">'+esc(s.code)+'</span>'}
+function dot(s,big,lab){return'<span class="dot'+(big?" big":"")+'" style="background:'+esc(s.color)+';color:'+ink(s.color)+'">'+esc(lab!=null?lab:s.code)+'</span>'}
+function cellOf(s){var i;if(S.cell!=null&&S.map[S.cell]===s.code)return addr(S.cell);for(i=0;i<48;i++){if(S.u2&&i===42)continue;if(S.map[i]===s.code)return addr(i)}return"–"}
 function count(c){var n=0;for(var k in S.map)if(S.map[k]===c)n++;return n}
 function setMode(m){S.mode=m;S.brush=m==="assign"?(S.brush||S.sel):null;render()}
-function pickSwitch(c){S.sel=c;S.edit=false;S.del=false;if(S.mode==="assign")S.brush=c;render()}
+function pickSwitch(c){S.sel=c;S.cell=null;S.edit=false;S.del=false;if(S.mode==="assign")S.brush=c;render()}
 function pickEmpty(){S.brush="";render()}
 function pickKey(i){
   if(S.mode==="assign"&&S.brush!==null){if(S.brush==="")delete S.map[i];else S.map[i]=S.brush;save();renderBoard();renderDetail();renderLegend();return}
-  if(S.map[i]){S.sel=S.map[i];S.edit=false;S.del=false;render()}
+  if(S.map[i]){S.sel=S.map[i];S.cell=i;S.edit=false;S.del=false;render();blip([880,1175],.04)}
 }
 function keyTop(s){
-  var hc=s.housec||"#1e1e1e",sc=s.stemc||s.color,bc=s.basec||hc,cl=s.clear==="Translucent",bs=s.stems==="Box",o='<svg viewBox="0 0 40 40" aria-hidden="true">';
+  var hc=s.housec||"#1e1e1e",sc=s.stemc||s.color,bc=s.basec||hc,fr=s.clear==="Frosted",cl=s.clear==="Translucent"||fr,bs=s.stems==="Box",o='<svg viewBox="0 0 40 40" aria-hidden="true">';
   if(cl)o+='<rect x="3" y="3" width="34" height="34" rx="3" fill="'+esc(bc)+'"/>';
-  o+='<rect x="1" y="1" width="38" height="38" rx="4" fill="'+esc(hc)+'"'+(cl?' fill-opacity=".55"':'')+' stroke="rgba(0,0,0,.45)" stroke-width="1"/>';
+  o+='<rect x="1" y="1" width="38" height="38" rx="4" fill="'+esc(hc)+'"'+(cl?' fill-opacity="'+(fr?".92":".55")+'"':'')+' stroke="rgba(0,0,0,.45)" stroke-width="1"/>';
   o+='<rect x="7" y="7" width="26" height="26" rx="3" fill="rgba(255,255,255,.14)" stroke="rgba(0,0,0,.3)" stroke-width=".8"/><rect x="11" y="11" width="18" height="18" rx="2" fill="rgba(0,0,0,.55)"/>';
   o+=bs?'<rect x="14" y="14" width="12" height="12" rx="1.5" fill="'+esc(sc)+'" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><rect x="16.6" y="16.6" width="6.8" height="6.8" fill="rgba(0,0,0,.35)"/><g fill="'+esc(sc)+'"><rect x="16.2" y="18.8" width="7.6" height="2.4"/><rect x="18.8" y="16.2" width="2.4" height="7.6"/></g>'
     :'<rect x="14" y="14" width="12" height="12" rx="1.5" fill="'+esc(sc)+'" opacity=".55" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><g fill="'+esc(sc)+'" stroke="rgba(0,0,0,.45)" stroke-width=".7"><rect x="15" y="18.5" width="10" height="3" rx=".6"/><rect x="18.5" y="15" width="3" height="10" rx=".6"/></g>';
-  return o+'<text x="37" y="37" font-size="9" font-weight="700" text-anchor="end" fill="'+ink(hc)+'">'+esc(s.code)+'</text></svg>';
+  return o+'</svg>';
 }
 function renderBoard(){
-  var h="";
+  var h='<span class="hd" aria-hidden="true"></span>',L="ABCDEFGHIJKL",j;
+  for(j=0;j<12;j++)h+='<span class="hd" aria-hidden="true">'+L.charAt(j)+'</span>';
   for(var i=0;i<48;i++){
     if(S.u2&&i===42)continue;
+    if(i%12===0)h+='<span class="hd" aria-hidden="true">'+(i/12+1)+'</span>';
     var c=S.map[i],s=c&&find(c),w=S.u2&&i===41;
-    var st=s?"background:var(--card)":"";
-    h+='<button class="k'+(w?" w":"")+(s&&S.sel===c?" on":"")+'" style="'+st+'" onclick="pickKey('+i+')" aria-label="Key '+(i+1)+(s?", "+esc(s.name):", empty")+'">'+(s?keyTop(s):"·")+'</button>';
+    var st=s?"background:var(--card)"+(isDark()?";--kb:#8d8b83":""):"";
+    h+='<button class="k'+(w?" w":"")+(s&&(S.cell!=null?S.cell===i:S.sel===c)?" on":"")+'" style="'+st+'" data-i="'+i+'" onclick="pickKey('+i+')" title="'+cellName(i)+'" aria-label="Cell '+cellName(i)+(s?", "+esc(s.name):", empty")+'">'+(s?keyTop(s):"·")+'</button>';
   }
   $("board").innerHTML=h;
+  for(var d in HELD){var e=document.querySelector('.k[data-i="'+d+'"]');if(e)e.classList.add("dn")}
 }
-function renderLegend(){}
+function addr(i){return"ABCDEFGHIJKL".charAt(i%12)+(Math.floor(i/12)+1)}
+function cellName(i){return S.u2&&i===41?addr(41)+":"+addr(42):addr(i)}
+function sockets(c){var o=[],i;for(i=0;i<48;i++){if(S.u2&&i===42)continue;if(S.map[i]===c)o.push(cellName(i))}return o.join(", ")||"Not placed"}
+var B8=false,THEME=null;try{THEME=localStorage.getItem("planck-tester-theme")}catch(e){}
+function isDark(){return B8||(THEME?THEME==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))}
+function applyTheme(){var r=document.documentElement;if(B8)r.setAttribute("data-theme","8bit");else if(THEME==="dark"||THEME==="light")r.setAttribute("data-theme",THEME);else r.removeAttribute("data-theme")}
+function toggleTheme(){if(B8){toggle8();return}THEME=isDark()?"light":"dark";try{localStorage.setItem("planck-tester-theme",THEME)}catch(e){}applyTheme();render()}
+function renderLegend(){
+  var a=S.mode==="assign",h="";
+  $("bar").innerHTML='<button class="btn ic'+(LIVE?" pri":"")+'" onclick="toggleLive()" aria-pressed="'+LIVE+'" aria-label="Live keys" title="Live keys: '+(LIVE?"on":"off")+'"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="6.5" width="21" height="13" rx="3"/><g fill="currentColor" stroke="none"><rect x="5" y="10" width="2.4" height="2" rx=".5"/><rect x="9" y="10" width="2.4" height="2" rx=".5"/><rect x="13" y="10" width="2.4" height="2" rx=".5"/><rect x="17" y="10" width="2.4" height="2" rx=".5"/><rect x="7" y="14.2" width="10" height="2" rx=".7"/></g><circle cx="20" cy="5" r="3.2" '+(LIVE?'fill="#3ddc84" stroke="#fff"':'stroke-width="1.5"')+'/></svg></button><button class="btn ic'+(isDark()&&!B8?" pri":"")+'" onclick="toggleTheme()" aria-label="'+(B8?"Exit 8-bit mode":"Dark mode")+'" aria-pressed="'+(!B8&&isDark())+'" title="'+(B8?"Exit 8-bit mode":"Dark mode: "+(isDark()?"on":"off"))+'">'+(B8?"✕":"☾")+'</button>'+(ADMIN?'<button class="btn ic pri" onclick="toggleAdmin()" aria-expanded="true" aria-label="Close admin tools" title="Admin: on">⚙</button>':"")+(ADMIN?'<div class="adm"><div class="seg"><button class="btn'+(a?"":" pri")+'" onclick="setMode(\'view\')">View</button><button class="btn'+(a?" pri":"")+'" onclick="setMode(\'assign\')">Assign cells</button></div><button class="btn" onclick="addSwitch()">+ Add switch</button><span class="sm mut">Edit the selected switch from its detail card.</span></div>':"");
+  S.switches.forEach(function(s){var on=a&&S.brush!==null?S.brush===s.code:S.sel===s.code;h+='<button class="chip'+(on?" on":"")+'" onclick="pickSwitch(\''+esc(s.code)+'\')">'+dot(s,0,"")+esc(s.name)+'</button>'});
+  if(a)h+='<button class="chip'+(S.brush===""?" on":"")+'" onclick="pickEmpty()"><span class="dot">·</span>Empty</button>';
+  $("legend").innerHTML=!a&&LIVE?'<div class="sm mut" style="margin-top:8px">Live keys on: press a key on your Planck to jump to its switch. Click this page once first so it receives keys.</div>':a?'<div class="chips">'+h+'</div><div class="sm mut" style="margin-top:6px">Pick a switch, then tap cells to place it. Pick Empty to clear a cell.</div>':"";
+}
 function curveSvg(s){
-  var a=+s.act||45,b=+s.bot||60,p=+s.pre||2,T=+s.travel||4,N=60,pts=[],rel=[],mx=Math.max(b*1.2,80);
+  var lc=isDark()&&ink(s.color)==='#fff'?mix(s.color,1.6):s.color,a=+s.act||45,hb=+s.bot>0,b=hb?+s.bot:Math.round(a*1.7),p=+s.pre||2,T=+s.travel||4,N=60,pts=[],rel=[],mx=Math.max(140,Math.ceil(b*1.1/20)*20),XT=Math.max(4,T);
   function G(x,c,w){return Math.exp(-Math.pow((x-c)/w,2))}
   function F(x,r){
     var f=r?a*0.4+(b*0.93-a*0.4)*(x/T):a*0.7+(b-a*0.7)*(x/T);
     if(s.type==="Tactile")f+=r?a*0.2*G(x,p*0.85+T*0.05,T*0.09):a*0.35*G(x,p*0.85,T*0.09);
     if(s.type==="Clicky")f+=r?a*0.3*G(x,p*0.9+T*0.04,T*0.05)-a*0.2*G(x,p*1.2,T*0.06):a*0.55*G(x,p*0.9,T*0.05)-a*0.25*G(x,p*1.15,T*0.06);
     return Math.max(f,0)}
-  function P(x,r){return(30+250*x/T).toFixed(1)+","+(110-95*F(x,r)/mx).toFixed(1)}
+  function P(x,r){return(30+250*x/XT).toFixed(1)+","+(110-95*F(x,r)/mx).toFixed(1)}
   function len(q){var L=0,i,u,v;for(i=1;i<q.length;i++){u=q[i-1].split(",");v=q[i].split(",");L+=Math.hypot(v[0]-u[0],v[1]-u[1])}return L}
   for(var i=0;i<=N;i++){var x=T*i/N;pts.push(P(x,0));rel.push(P(x,1))}
   var lp=len(pts),lr=len(rel),m=(lp/(lp+lr)).toFixed(3);
   var st=mx>120?40:20,tk='',g,ty;for(g=st;g<=mx;g+=st){ty=(110-95*g/mx).toFixed(1);tk+='<line x1="30" y1="'+ty+'" x2="285" y2="'+ty+'" stroke="var(--bd)" stroke-dasharray="2 3"/><text x="26" y="'+(+ty+3)+'" font-size="9" fill="var(--mut)" text-anchor="end">'+g+'</text>'}
-  var ax=30+250*p/T,anim='<circle id="cdot" r="4.5" fill="'+esc(s.color)+'" stroke="var(--card)" stroke-width="2" cx="'+pts[0].split(",")[0]+'" cy="'+pts[0].split(",")[1]+'"/>';window.CV={p:pts.map(function(q){return q.split(",")}),r:rel.map(function(q){return q.split(",")}),n:N};
+  var ax=30+250*p/XT,anim='<circle id="cdot" r="4.5" fill="'+esc(lc)+'" stroke="var(--card)" stroke-width="2" cx="'+pts[0].split(",")[0]+'" cy="'+pts[0].split(",")[1]+'"/>';window.CV={p:pts.map(function(q){return q.split(",")}),r:rel.map(function(q){return q.split(",")}),n:N};
   return'<svg viewBox="0 0 300 140" role="img" aria-label="Illustrative force curve, press and release"><line x1="30" y1="110" x2="285" y2="110" stroke="var(--bd)"/><line x1="30" y1="10" x2="30" y2="110" stroke="var(--bd)"/>'+tk+
-  '<line x1="'+ax+'" y1="10" x2="'+ax+'" y2="110" stroke="var(--mut)" stroke-dasharray="3 3"/><polyline fill="none" stroke="'+esc(s.color)+'" stroke-width="3" stroke-linejoin="round" points="'+pts.join(" ")+'"/><polyline fill="none" stroke="'+esc(s.color)+'" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" opacity=".85" points="'+rel.join(" ")+'"/>'+
-  anim+'<text x="'+Math.min(ax+4,230)+'" y="22" font-size="9" fill="var(--mut)">actuation · '+a+' g</text><text x="30" y="126" font-size="9" fill="var(--mut)">0 mm</text><text x="285" y="126" font-size="9" fill="var(--mut)" text-anchor="end">'+T+' mm</text><text x="2" y="7" font-size="9" fill="var(--mut)">force (g)</text><text x="285" y="'+(110-95*b/mx-8).toFixed(1)+'" font-size="9" fill="var(--mut)" text-anchor="end">bottom-out · '+b+' g</text></svg>'+
+  '<line x1="'+ax+'" y1="10" x2="'+ax+'" y2="110" stroke="var(--mut)" stroke-dasharray="3 3"/><polyline fill="none" stroke="'+esc(lc)+'" stroke-width="3" stroke-linejoin="round" points="'+pts.join(" ")+'"/><polyline fill="none" stroke="'+esc(lc)+'" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" opacity=".85" points="'+rel.join(" ")+'"/>'+
+  anim+'<text x="'+Math.min(ax+4,230)+'" y="22" font-size="9" fill="var(--mut)">actuation · '+a+' g</text><text x="30" y="126" font-size="9" fill="var(--mut)">0 mm</text><text x="285" y="126" font-size="9" fill="var(--mut)" text-anchor="end">'+XT+' mm</text><text x="2" y="7" font-size="9" fill="var(--mut)">force (g)</text><text x="285" y="8" font-size="9" fill="var(--mut)" text-anchor="end">'+(hb?'bottom-out · '+b+' g':'')+'</text></svg>'+
   '<div class="sm mut">Solid line = pressing down, dashed = releasing. Illustrative, not measured: real release forces are lower and the shape varies by switch.</div>';
 }
 function mix(h,f){var m=/^#?(..)(..)(..)$/.exec(h||'');if(!m)return h;var o=[1,2,3].map(function(i){var c=parseInt(m[i],16);c=f<1?c*f:c+(255-c)*(f-1);return Math.max(0,Math.min(255,Math.round(c)))});return'rgb('+o+')'}
@@ -140,7 +230,7 @@ function frus(w0,w1,z0,z1,col,k){k=k||1;
   function pg(pts,f){return'<polygon points="'+pts.join(' ')+'" fill="'+mix(col,f*k)+'" stroke="rgba(0,0,0,.25)" stroke-width=".6" stroke-linejoin="round"/>'}
   return pg([Q(a,-a,z0),Q(a,a,z0),Q(b,b,z1),Q(b,-b,z1)],.6)+pg([Q(a,a,z0),Q(-a,a,z0),Q(-b,b,z1),Q(b,b,z1)],.82)+pg([Q(-b,-b,z1),Q(b,-b,z1),Q(b,b,z1),Q(-b,b,z1)],1.1);
 }
-function sw3d(hc,sc,name,bc,cl,bs){
+function sw3d(hc,sc,name,bc,cl,bs,fr){
   var a=2.4,t=.7,cr=[[a,-t],[a,t],[t,t],[t,a],[-t,a],[-t,t],[-a,t],[-a,-t],[-t,-t],[-t,-a],[t,-a],[t,-t]];
   var mv='';
   var cq=[Q(3.7,-3.7,12),Q(3.7,3.7,12),Q(-3.7,3.7,12)],clipPts=cq.join(' ')+' '+cq[2].split(',')[0]+',0 '+cq[0].split(',')[0]+',0';
@@ -149,12 +239,12 @@ function sw3d(hc,sc,name,bc,cl,bs){
   var box=bs?ext([[-3.2,-3.2],[3.2,-3.2],[3.2,-2.2],[-3.2,-2.2]],12,16.2,sc)+ext([[-3.2,-2.2],[-2.2,-2.2],[-2.2,2.2],[-3.2,2.2]],12,16.2,sc)+ext(bx(4.4,4.4),12,13.2,sc,.8)+ext(cr.map(function(p){return[p[0]*.83,p[1]]}),13.2,15.9,sc)+ext([[2.2,-2.2],[3.2,-2.2],[3.2,2.2],[2.2,2.2]],12,16.2,sc)+ext([[-3.2,2.2],[3.2,2.2],[3.2,3.2],[-3.2,3.2]],12,16.2,sc):'';
   var rim=function(w,z){return bx(w,w).map(function(v){return Q(v[0],v[1],z)}).join(' ')};
   var win='<polygon points="'+[Q(7.8,-3,6.5),Q(7.8,3,6.5),Q(7.8,3,7.7),Q(7.8,-3,7.7)].join(' ')+'" fill="rgba(0,0,0,.55)"/><polygon points="'+[Q(-3,7.8,6.5),Q(3,7.8,6.5),Q(3,7.8,7.7),Q(-3,7.8,7.7)].join(' ')+'" fill="rgba(0,0,0,.45)"/>';
-  return'<svg viewBox="0 0 200 170" role="img" aria-label="3/4 view illustration of '+esc(name)+'"><defs><clipPath id="stemclip"><polygon points="'+clipPts+'"/></clipPath></defs><ellipse cx="100" cy="122" rx="84" ry="36" fill="rgba(0,0,0,.16)"/>'+ext([[3.21,2.34],[4.41,2.34],[4.41,2.74],[3.21,2.74]],-3.3,0,"#d9a06a")+ext([[-3.14,4.88],[-1.94,4.88],[-1.94,5.28],[-3.14,5.28]],-3.3,0,"#d9a06a")+frus(12.4,14.6,0,6,bc,.85)+ext([[6.6,-2.4],[8.1,-2.4],[8.1,2.4],[6.6,2.4]],1.5,5.3,bc,.65)+inner+(cl?'<g opacity=".6">':'')+ext(bx(15.6,15.6),6,8,hc)+win+frus(14.8,10.6,8,12,hc)+'<polygon points="'+rim(8.8,12)+'" fill="'+mix(hc,.8)+'"/><polygon points="'+rim(7.4,12)+'" fill="rgba(0,0,0,.6)" stroke="rgba(0,0,0,.4)" stroke-width=".6"/>'+(cl?'</g>'+cont:'')+'<g clip-path="url(#stemclip)"><g id="stemg">'+mv+(bs?box:ext(bx(6.2,6.2),12,13.3,sc)+ext(cr,13.3,16.9,sc))+'</g></g></svg>';
+  return'<svg viewBox="0 0 200 170" role="img" aria-label="3/4 view illustration of '+esc(name)+'"><defs><clipPath id="stemclip"><polygon points="'+clipPts+'"/></clipPath></defs><ellipse cx="100" cy="122" rx="84" ry="36" fill="rgba(0,0,0,.16)"/>'+ext([[3.21,2.34],[4.41,2.34],[4.41,2.74],[3.21,2.74]],-3.3,0,"#d9a06a")+ext([[-3.14,4.88],[-1.94,4.88],[-1.94,5.28],[-3.14,5.28]],-3.3,0,"#d9a06a")+frus(12.4,14.6,0,6,bc,.85)+ext([[6.6,-2.4],[8.1,-2.4],[8.1,2.4],[6.6,2.4]],1.5,5.3,bc,.65)+inner+(cl?'<g opacity="'+(fr?".95":".6")+'">':'')+ext(bx(15.6,15.6),6,8,hc)+win+frus(14.8,10.6,8,12,hc)+'<polygon points="'+rim(8.8,12)+'" fill="'+mix(hc,.8)+'"/><polygon points="'+rim(7.4,12)+'" fill="rgba(0,0,0,.6)" stroke="rgba(0,0,0,.4)" stroke-width=".6"/>'+(cl?'</g>'+(fr?'':cont):'')+'<g clip-path="url(#stemclip)"><g id="stemg">'+mv+(bs?box:ext(bx(6.2,6.2),12,13.3,sc)+ext(cr,13.3,16.9,sc))+'</g></g></svg>';
 }
 function picHtml(s){
   if(s.photo)return'<div class="pic"><img src="'+s.photo+'" alt="Photo of '+esc(s.name)+'"></div>';
   var hc=s.housec||"#1e1e1e",sc=s.stemc||s.color;
-  return'<div class="pic">'+sw3d(hc,sc,s.name,s.basec||hc,s.clear==="Translucent",s.stems==="Box")+'</div>';
+  return'<div class="pic">'+sw3d(hc,sc,s.name,s.basec||hc,s.clear==="Translucent"||s.clear==="Frosted",s.stems==="Box",s.clear==="Frosted")+'</div>';
 }
 function photo(inp){
   var f=inp.files&&inp.files[0],s=find(S.sel);if(!f||!s)return;
@@ -168,11 +258,12 @@ function renderDetail(){
   var s=find(S.sel),el=$("detail");
   if(!s){el.innerHTML='<p class="mut">Tap a key or a legend chip to see switch details.</p>';return}
   if(!S.edit){
-    var rows=[["Type",s.type],["Actuation",s.act+" g at "+s.pre+" mm"],["Bottom-out",s.bot+" g"],["Total travel",s.travel+" mm"],["Stem",s.stem],["Top housing",s.top],["Bottom housing",s.base],["Spring",s.spring]],dl="";
-    rows.forEach(function(r){dl+="<dt>"+r[0]+"</dt><dd>"+esc(r[1])+"</dd>"});
-    el.innerHTML='<div class="dh">'+dot(s,1)+'<div><h2>'+esc(s.name)+'</h2><div class="mut sm">'+esc(s.brand)+'</div></div></div><div class="dg"><div>'+picHtml(s)+curveSvg(s)+'</div><div><dl>'+dl+'</dl>'+
+    var rows=[["Type",s.type||"—"],["Actuation",+s.act>0?s.act+" g"+(+s.pre>0?" at "+s.pre+" mm":""):"—",+s.act],["Bottom-out",+s.bot>0?s.bot+" g":"—",+s.bot],["Total travel",+s.travel>0?s.travel+" mm":"—"],["Stem",s.stem||"—"],["Top housing",s.top||"—"],["Bottom housing",s.base||"—"],["Spring",s.spring||"—"],["Sockets",sockets(s.code)]],dl="";
+    rows.forEach(function(r){dl+="<dt>"+lab(r[0])+"</dt><dd>"+esc(r[1])+(B8&&r[2]>0?bar(r[2]):"")+"</dd>"});
+    el.innerHTML='<div class="dh">'+dot(s,1,cellOf(s))+'<div><h2>'+esc(s.name)+'</h2><div class="mut sm">'+esc(s.brand)+'</div></div></div><div class="dg"><div>'+picHtml(s)+(+s.act>0?curveSvg(s):'<p class="mut sm">No force curve yet because no actuation force is entered. Open Admin, then Edit switch to add it.</p>')+'</div><div><dl>'+dl+'</dl>'+
     (s.curve?'<p><b>Curve:</b> '+esc(s.curve)+'</p>':"")+(s.sound?'<p><b>Sound &amp; feel:</b> '+esc(s.sound)+'</p>':"")+'</div></div>'+
-    '<div class="btns"><button class="btn" onclick="S.edit=true;renderDetail()">Edit</button></div>';
+    (ADMIN?'<div class="btns"><button class="btn" onclick="S.edit=true;renderDetail()">Edit switch</button></div>':"");
+    if(B8)pixelate();
   }else{
     var h='<h2>Edit '+esc(s.name)+'</h2>';
     F.forEach(function(f){
@@ -195,7 +286,7 @@ function addSwitch(){
   for(var i=0;i<L.length;i++){if(!find(L[i])){c=L[i];break}}
   if(!c){c=String(S.switches.length+1)}
   S.switches.push(sw(c,"New switch","","Linear",50,60,2,4,"","","","","","","#7a5af8"));
-  S.sel=c;S.edit=true;S.del=false;if(S.mode==="assign")S.brush=c;save();render();
+  S.sel=c;S.cell=null;S.edit=true;S.del=false;if(S.mode==="assign")S.brush=c;save();render();
 }
 function delSwitch(){
   if(!S.del){S.del=true;renderDetail();return}
@@ -203,12 +294,60 @@ function delSwitch(){
   for(var k in S.map)if(S.map[k]===c)delete S.map[k];
   S.sel=S.switches.length?S.switches[0].code:null;S.edit=false;S.del=false;S.brush=null;save();render();
 }
+
+var AC=null;
+function blip(n,d){if(!B8)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var t=AC.currentTime;n.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.05,t+i*d);g.gain.exponentialRampToValueAtTime(.001,t+(i+1)*d);o.connect(g);g.connect(AC.destination);o.start(t+i*d);o.stop(t+(i+1)*d+.02)})}catch(e){}}
+function toggle8(){B8=!B8;applyTheme();render();if(B8)blip([523,659,784,1046],.09);else{B8=true;blip([784,659,523],.08);B8=false}}
+var TT=[],KS=[],KC="ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a";
+function titleTap(){var n=Date.now();TT.push(n);TT=TT.filter(function(t){return n-t<2000});if(TT.length>=5){TT=[];toggle8()}}
+document.addEventListener("keydown",function(e){if(e.repeat||typing(e.target))return;KS.push(e.key&&e.key.length===1?e.key.toLowerCase():e.key);KS=KS.slice(-10);if(KS.join()===KC){KS=[];toggle8()}});
+function lab(l){return B8?({"Type":"Class","Actuation":"ATK","Bottom-out":"DEF","Total travel":"Range","Top housing":"Head","Bottom housing":"Base","Sockets":"Slot"}[l]||l):l}
+function bar(v){var n=Math.max(0,Math.min(14,Math.round(v/10))),h='<span class="bar">',i;for(i=0;i<14;i++)h+='<i'+(i<n?' class="f'+(i>=10?' hi':'')+'"':'')+'></i>';return h+'</span>'}
+function pixelate(){try{var sv=document.querySelector("#detail .pic svg");if(!sv||!sv.viewBox||!sv.viewBox.baseVal||!sv.viewBox.baseVal.width)return;var vb=sv.viewBox.baseVal,w=vb.width,h=vb.height,cs=getComputedStyle(document.documentElement),x=new XMLSerializer().serializeToString(sv);
+x=x.replace(/var\(--([a-z]+)\)/g,function(m,n){return cs.getPropertyValue("--"+n).trim()||"#888"}).replace("<svg",'<svg width="'+w+'" height="'+h+'"');
+var img=new Image();img.onload=function(){if(!B8||!sv.isConnected)return;var cw=Math.round(w/3.2),ch=Math.round(h/3.2),c=document.createElement("canvas");c.width=cw;c.height=ch;var g=c.getContext("2d");g.fillStyle=cs.getPropertyValue("--stage").trim()||"#2c3c9c";g.fillRect(0,0,cw,ch);g.drawImage(img,0,0,cw,ch);var d=g.getImageData(0,0,cw,ch),a=d.data,i,j,q;for(i=0;i<a.length;i+=4){a[i+3]=255;for(j=0;j<3;j++){q=Math.round(a[i+j]/51)*51;a[i+j]=q}}g.putImageData(d,0,0);c.style.cssText="width:100%;max-width:210px;display:block;margin:0 auto;image-rendering:pixelated";sv.parentNode.replaceChild(c,sv)};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x)}catch(e){}}
+var LIVE=true,HELD={},ADMIN=false;
+var LP=0,LPF=0;
+(function(){var h=document.getElementById("ttl");if(!h)return;h.style.cssText+=";-webkit-user-select:none;user-select:none;-webkit-touch-callout:none";
+function st(){clearTimeout(LP);LP=setTimeout(function(){LPF=1;toggleAdmin()},1600)}function en(){clearTimeout(LP)}
+h.addEventListener("pointerdown",st);["pointerup","pointerleave","pointercancel"].forEach(function(n){h.addEventListener(n,en)});
+h.addEventListener("contextmenu",function(e){e.preventDefault()});
+h.addEventListener("click",function(e){if(LPF){LPF=0;e.stopImmediatePropagation()}},true)})();
+document.addEventListener("keydown",function(e){if(e.altKey&&e.shiftKey&&e.code==="KeyA"&&!typing(e.target)){e.preventDefault();toggleAdmin()}});
+function toggleAdmin(){ADMIN=!ADMIN;if(!ADMIN){S.mode="view";S.brush=null;S.edit=false;S.del=false}render()}
+var KEYMAP=(function(){
+  var r=[["Tab","KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","Backspace"],
+  ["Escape","KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL","Semicolon","Quote"],
+  ["ShiftLeft","KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM","Comma","Period","Slash","Enter"],
+  [null,"ControlLeft","AltLeft","MetaLeft",null,"Space","Space",null,"ArrowLeft","ArrowDown","ArrowUp","ArrowRight"]],m={};
+  r.forEach(function(row,y){row.forEach(function(c,x){if(c)(m[c]=m[c]||[]).push(y*12+x)})});
+  return m;
+})();
+function toggleLive(){LIVE=!LIVE;clearHeld();renderLegend()}
+function clearHeld(){HELD={};document.querySelectorAll(".k.dn").forEach(function(e){e.classList.remove("dn")})}
+function typing(t){return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t&&t.isContentEditable}
+document.addEventListener("keydown",function(e){
+  var c=KEYMAP[e.code];if(!LIVE||!c||typing(e.target))return;
+  var mod=/^(Control|Alt|Meta|Shift)/.test(e.code);
+  if(!mod&&(e.ctrlKey||e.metaKey||e.altKey))return;
+  e.preventDefault();
+  c.forEach(function(i){HELD[i]=1;var b=document.querySelector('.k[data-i="'+i+'"]');if(b)b.classList.add("dn")});
+  if(e.repeat||S.mode==="assign")return;
+  var t=c[0];if(c.length>1&&S.cell===c[0]&&S.map[c[1]])t=c[1];
+  if(!S.map[t])t=c.filter(function(i){return S.map[i]})[0];
+  if(t!=null){S.sel=S.map[t];S.cell=t;S.edit=false;S.del=false;render();blip([880,1175],.04)}
+});
+document.addEventListener("keyup",function(e){
+  var c=KEYMAP[e.code];if(!c)return;
+  c.forEach(function(i){delete HELD[i];var b=document.querySelector('.k[data-i="'+i+'"]');if(b)b.classList.remove("dn")});
+});
+window.addEventListener("blur",clearHeld);
 function render(){
   
   
   renderBoard();renderLegend();renderDetail();
 }
-render();
+applyTheme();render();
 (function(){
   function prog(t){return t<.194?t/.194:t<.361?1:t<.556?1-(t-.361)/.195:0}
   function at(a,f){var i=Math.min(Math.floor(f),a.length-2),k=f-i,u=a[i],v=a[i+1];return[+u[0]+(v[0]-u[0])*k,+u[1]+(v[1]-u[1])*k]}
